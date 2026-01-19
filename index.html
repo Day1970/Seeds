@@ -1,0 +1,128 @@
+<!DOCTYPE html5>
+<html>
+<head>
+        <title>Seeds</title>
+<style>
+    body {background-color: rgb(33, 56, 83); display:flex; flex-direction: column; align-items: center; justify-content: right;}
+    canvas {border: 1px solid #356;}
+
+        .instruction_text_headline {
+        color: rgb(130, 187, 233);
+        font-size: 15px;
+        text-align: left;
+        }
+
+        .instruction_p {
+        font-weight: normal;  
+        }
+</style>
+    <script src="ext/gl-matrix.js"></script>
+    <script src="ext/papaparse.min.js"></script>
+
+    <script src="ext/tsne.js"></script>
+
+    <script src="GVT_Src_vertexData_sphere.js"></script>
+
+    <script src="DIM_Src_Data_tpl.js"></script>
+    <script src="DIM_Src_tpl.js"></script>
+
+
+
+    <script type="x-shader/x-vertex" id="vertexshader">
+			attribute vec3 aPosition;
+			attribute vec3 aNormal;
+
+			uniform mat4 uPMatrix;
+			uniform mat4 uMVMatrix;
+			uniform mat3 uNMatrix;
+
+			varying vec3 vNormal;
+
+			void main(){
+				// Calculte vertex position in eye coordinates. 
+				vec4 tPosition = uMVMatrix * vec4(aPosition, 1.0);
+				// Calculate projektion.
+				gl_Position = uPMatrix * tPosition;
+	
+				vec3 tNormal = normalize(uNMatrix * aNormal);
+				tNormal = uNMatrix * aNormal;
+				
+				vNormal = tNormal;
+			}
+
+    </script>
+    <script type="x-shader/x-fragment" id="fragmentshader">
+			precision mediump float;
+
+			varying vec3 vNormal;
+
+			// Material.
+			struct PhongMaterial {
+				vec3 ka;
+				vec3 kd;
+				vec3 ks;
+				float ke;
+			};
+			uniform PhongMaterial material;
+
+			// Ambient light.
+			uniform vec3 ambientLight;
+
+			vec3 camLight(vec3 n) {
+
+				vec3 ambient = material.ka * ambientLight;
+
+				vec3 s = vec3(0,0,1);
+				float sn = max( dot(s,n), 0.0);
+				vec3 diffuse = material.kd * sn;
+
+				return ambient + diffuse;
+			}
+
+			void main() {
+				vec3 vNormal = normalize(vNormal);
+				gl_FragColor = vec4(camLight(vNormal), 1.0);
+			}
+
+    </script>
+</head>
+<body onload="app.start()">
+	<h1 style="color:white; font-size: 46px;">
+    Seeds Data 씨앗
+   <p style="color:white; font-size: 16px; text-align: left;">
+    Aufgabenstellung: Stellen Sie die Seeds-Daten (siehe Abschnitt DIM) in 3D dar.     
+    <br>
+    <br>
+    Interaktion: <br> 1. Zu Beginn sind die gespeicherten Daten Ihres besten Ergebnisses geladen und werden dargestellt.
+    <br>
+	2. Drückt man auf „Restart“, Taste „r“ (oder einen Button), beginnt der t-SNE-Algorithmus von vorne (Step 0) <br> mit Berechnungen auf den initialen Daten.
+    <br>
+	3. Man iteriert den t-SNE Algorithmus mittels „Step“:  bei jedem Tastendruck wird einen Schritt iteriert. 
+	<br> Mit „T“ (oder einem Button „Step10“) werden 10 Iterationsschritte auf ein Mal ausgeführt.
+
+   <p style="color: white; font-size: 20px; text-align: left;">Press key <span style="color: rgb(196, 221, 105);">R </span> to restart the t-SNE algorithm from step 0.
+    <br> 
+    Press key <span style="color: rgb(196, 221, 105);">T</span> to executed in 10 iteration steps at once. (Step = +10)
+	<br>
+    Press key <span style="color: rgb(196, 221, 105);">E</span> to executed a single iteration step. (Step = +1) </p>
+    <canvas id="canvas" width="600" height="600"></canvas>
+	<br/>
+<span id="experiment" style="font-size:25px;"></span>
+<span id="para" style="font-size:25px;"></span>
+<span id="step" style="font-size:25px;"></span>
+
+	<br> <p style="color: white; font-size: 18px; text-align: left;">You can also press key W, A, S or D to move the Seeds. 
+		<br> Press X, Y or Z to rotate the embedding around the corresponding axis. <br>
+		Holding the E-key causes the points to spread out in a firework-like pattern. <br>
+		<br> The initial visualisation shows a selected "best solution" obtained with the following t-SNE parameters: <br> epsilon = 10, perplexity = 40, dim = 3.
+	<br>
+	During interaction (restart and step iterations), different random initializations <br> and parameter settings are applied, which is because the results appear more dynamic and visually expressive.
+	</p>
+      <div class="instruction_text_headline">
+ <h3 style="color: white; font-size: 15px; text-align: left; margin-top: 35px;">Material Sources and Documentation</h3>
+
+  <p class="instruction_p" >JS-, HTML-IDE: Visual Studio Code; Graphical Visualisation Technologies (BHT MIM 20 W25), EA10 - HS-Emden-Leer </p>
+  <p class="instruction_p">Note: I used the DIM_tpl. folder from the example program from the DIM learning units (18) <a href="https://vfhgvt.eduloop.de/loop/TFM_-_Transformationen_und_Bewegung" target="_blank">Loop GVT - Graphical Visualisation Technologies</a>.</p>
+    </div>
+</body>
+</html>
